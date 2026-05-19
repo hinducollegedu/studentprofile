@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Hindu College – Student Portal</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    background-color: #c0c0c0;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header-bar {
+    background: linear-gradient(180deg, #5060d8 0%, #3b4ec8 50%, #2e40b8 100%);
+    width: 100%; padding: 8px 12px 12px 12px;
+    display: flex; align-items: center; min-height: 96px;
+    border-bottom: 3px solid #243090;
+  }
+  .header-logo {
+    width: 80px; height: 80px; background: white;
+    border: 2px solid #bbb;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .header-logo svg { width: 72px; height: 72px; }
+  .header-center { flex: 1; text-align: center; color: white; padding-right: 80px; }
+  .header-center h1 { font-size: 26px; font-weight: bold; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+  .header-center p  { font-size: 13px; font-weight: bold; color: #ffd700; margin-top: 5px; text-shadow: 1px 1px 2px rgba(0,0,0,0.4); }
+
+  /* NAVBAR */
+  .navbar {
+    background: #f5f0d5;
+    border-top: 1px solid #c8b860; border-bottom: 2px solid #a89840;
+    width: 100%; display: flex; align-items: stretch;
+  }
+  .nav-cell {
+    display: flex; align-items: center; gap: 4px;
+    padding: 8px 13px; font-size: 13px; color: #111;
+    cursor: pointer; border-right: 1px solid #c8b860;
+    white-space: nowrap; position: relative; user-select: none;
+  }
+  .nav-cell:hover, .nav-cell.active { background: #e8dba8; }
+  .nav-icon {
+    width: 22px; height: 20px; background: #8090b8;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; color: white; border: 1px solid #607098; border-radius: 2px; flex-shrink: 0;
+  }
+  .nav-arrow { font-size: 8px; color: #555; margin-left: 1px; }
+  .nav-logout {
+    margin-left: auto; padding: 8px 16px;
+    font-size: 13px; color: #aa0000; font-weight: bold;
+    cursor: pointer; border-left: 1px solid #c8b860;
+  }
+  .nav-logout:hover { background: #ffe0e0; }
+  .dropdown {
+    display: none; position: absolute; top: 100%; left: 0;
+    background: white; border: 1px solid #aaa;
+    box-shadow: 2px 3px 8px rgba(0,0,0,0.2); z-index: 999; min-width: 160px;
+  }
+  .nav-cell:hover .dropdown { display: block; }
+  .dd-item { display: block; padding: 7px 14px; font-size: 13px; color: #111; border-bottom: 1px solid #eee; cursor: pointer; }
+  .dd-item:hover { background: #dde6ff; color: #0000bb; }
+
+  /* LOGIN PAGE */
+  #login-page  { display: block; }
+  #portal-page { display: none; }
+
+  .login-wrap { display: flex; justify-content: center; padding: 36px 10px 40px; }
+  .login-card { background: white; border: 1px solid #bbb; width: 480px; max-width: 100%; box-shadow: 2px 4px 12px rgba(0,0,0,0.15); }
+  .login-card-title {
+    background: linear-gradient(180deg, #3b4ec8, #2e40b8);
+    color: white; text-align: center; padding: 14px 20px;
+    font-size: 15px; font-weight: bold; border-bottom: 2px solid #243090;
+  }
+  .login-card-sub {
+    text-align: center; font-size: 12px; color: #555;
+    background: #f8f6ee; padding: 8px 20px; border-bottom: 1px solid #ddd;
+  }
+  .login-body { padding: 24px 30px 20px; }
+
+  .field-group { margin-bottom: 18px; }
+  .field-group label { display: block; font-size: 13px; font-weight: bold; color: #222; margin-bottom: 5px; }
+  .field-group input {
+    width: 100%; padding: 7px 10px; font-size: 13px;
+    font-family: Arial, sans-serif; border: 1px solid #aaa; border-radius: 2px;
+    outline: none; color: #111; background: #fafafa;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .field-group input:focus  { border-color: #3b4ec8; background: #f0f4ff; }
+  .field-group input.error  { border-color: #cc0000; background: #fff5f5; }
+  .field-group input.ok     { border-color: #228b22; background: #f5fff5; }
+  .field-hint { font-size: 11px; color: #888; margin-top: 3px; }
+
+  .error-msg {
+    background: #fff0f0; border: 1px solid #e88; color: #cc0000;
+    font-size: 12px; padding: 8px 12px; border-radius: 2px;
+    margin-bottom: 14px; display: none;
+  }
+  .error-msg.show { display: block; }
+  .attempts-left { font-size: 12px; color: #cc6600; text-align: center; margin-bottom: 10px; display: none; }
+  .attempts-left.show { display: block; }
+
+  .login-btn {
+    width: 100%; background: linear-gradient(180deg, #4a5fd8, #3b4ec8);
+    color: white; border: none; padding: 9px;
+    font-size: 14px; font-weight: bold; font-family: Arial, sans-serif;
+    cursor: pointer; border-radius: 2px; transition: background 0.15s;
+  }
+  .login-btn:hover { background: linear-gradient(180deg, #3b4ec8, #2a3aaa); }
+  .login-footer {
+    text-align: center; font-size: 11px; color: #888;
+    padding: 10px 20px 14px; border-top: 1px solid #eee; margin-top: 16px;
+  }
+
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)}
+    40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)}
+  }
+  .shake { animation: shake 0.4s ease; }
+
+  /* PORTAL */
+  .page-wrap { display: flex; justify-content: center; padding: 18px 10px 28px; }
+  .page-inner { width: 1000px; max-width: 100%; }
+  .page-title { text-align: center; font-size: 18px; font-weight: bold; color: #cc0000; padding: 12px 0 10px; }
+  .details-box { background: white; border: 1px solid #ccc; padding: 14px 32px 18px; }
+  .det-table { width: 100%; border-collapse: collapse; }
+  .det-table tr:hover td { background: #eef3ff; }
+  .det-lbl { font-size: 13px; font-weight: bold; color: #111; padding: 7px 8px 7px 2px; width: 230px; vertical-align: middle; white-space: nowrap; }
+  .det-col { font-weight: bold; color: #333; padding: 7px 6px; vertical-align: middle; width: 8px; }
+  .det-val { font-size: 13px; color: #111; padding: 7px 4px; vertical-align: middle; }
+  .link-blue { color: #0000cc; text-decoration: none; cursor: pointer; }
+  .link-blue:hover { text-decoration: underline; }
+  .copy-btn {
+    background: none; border: 1px solid #ccc; border-radius: 2px;
+    padding: 1px 7px; font-size: 11px; color: #555;
+    cursor: pointer; margin-left: 8px; vertical-align: middle; font-family: Arial, sans-serif;
+  }
+  .copy-btn:hover { background: #3b4ec8; color: white; border-color: #3b4ec8; }
+
+  .footer-bar { background: linear-gradient(90deg, #3b4ec8, #2e40b8); height: 14px; width: 100%; }
+
+  .side-btn {
+    position: fixed; right: 0; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 38px; background: #2a2a2a; color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; cursor: pointer; z-index: 200;
+    border-radius: 3px 0 0 3px; box-shadow: -2px 2px 6px rgba(0,0,0,0.3);
+  }
+  .side-btn:hover { background: #3b4ec8; }
+
+  #toast {
+    position: fixed; bottom: 22px; right: 22px;
+    background: #228b22; color: white; padding: 8px 16px;
+    border-radius: 3px; font-size: 13px; font-weight: bold;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 1000; pointer-events: none; font-family: Arial, sans-serif;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 800; align-items: center; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal-box { background: white; border: 2px solid #3b4ec8; padding: 22px 26px; max-width: 380px; width: 90%; border-radius: 3px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+  .modal-box h2 { font-size: 15px; color: #3b4ec8; margin-bottom: 10px; }
+  .modal-box p  { font-size: 13px; color: #333; line-height: 1.7; white-space: pre-line; }
+  .modal-close { margin-top: 14px; background: #3b4ec8; color: white; border: none; padding: 5px 16px; font-size: 13px; cursor: pointer; border-radius: 2px; }
+  .modal-close:hover { background: #2a3aaa; }
+
+  .success-flash { position: fixed; inset: 0; background: rgba(34,139,34,0.15); z-index: 700; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+  .success-flash.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header-bar">
+  <div class="header-logo">
+    <svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="36,3 67,16 67,50 36,69 5,50 5,16" fill="#e86000" stroke="#c04800" stroke-width="1.5"/>
+      <circle cx="36" cy="30" r="13" fill="#ffcc00" stroke="#ff9000" stroke-width="1.5"/>
+      <path d="M25,30 Q36,18 47,30 Q36,42 25,30Z" fill="#ff3c00" opacity="0.7"/>
+      <line x1="36" y1="14" x2="36" y2="10" stroke="#ffcc00" stroke-width="2"/>
+      <line x1="36" y1="46" x2="36" y2="50" stroke="#ffcc00" stroke-width="2"/>
+      <line x1="20" y1="30" x2="16" y2="30" stroke="#ffcc00" stroke-width="2"/>
+      <line x1="52" y1="30" x2="56" y2="30" stroke="#ffcc00" stroke-width="2"/>
+      <line x1="25" y1="19" x2="22" y2="16" stroke="#ffcc00" stroke-width="1.5"/>
+      <line x1="47" y1="19" x2="50" y2="16" stroke="#ffcc00" stroke-width="1.5"/>
+      <ellipse cx="36" cy="57" rx="17" ry="5.5" fill="#2a6a2a"/>
+      <text x="36" y="61" text-anchor="middle" font-size="5.5" fill="white" font-weight="bold" font-family="Arial">HINDU</text>
+    </svg>
+  </div>
+  <div class="header-center">
+    <h1>Hindu College</h1>
+    <p>Semester Examination (Semester Examination May-June 2026)</p>
+  </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="login-page">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-card-title">🔐 Student Identity Verification</div>
+      <div class="login-card-sub">Enter your details exactly as registered. All fields are required.</div>
+      <div class="login-body">
+        <div class="error-msg" id="errorMsg">❌ One or more details are incorrect. Please check and try again.</div>
+        <div class="attempts-left" id="attemptsLeft"></div>
+
+        <div class="field-group">
+          <label for="inp-name">Full Name</label>
+          <input type="text" id="inp-name" placeholder="Enter your full name as in records" autocomplete="off"/>
+          <div class="field-hint">As it appears on your admit card (capital letters).</div>
+        </div>
+        <div class="field-group">
+          <label for="inp-dob">Date of Birth</label>
+          <input type="text" id="inp-dob" placeholder="DD Mon YYYY" autocomplete="off"/>
+          <div class="field-hint">Format: DD Mon YYYY &nbsp;(e.g. 05 Mar 2005)</div>
+        </div>
+        <div class="field-group">
+          <label for="inp-roll">College Roll Number</label>
+          <input type="text" id="inp-roll" placeholder="As printed on your college ID" autocomplete="off"/>
+        </div>
+
+        <button class="login-btn" id="loginBtn" onclick="verifyLogin()">Verify &amp; Proceed →</button>
+        <div class="login-footer">Hindu College &nbsp;|&nbsp; University of Delhi &nbsp;|&nbsp; Semester Examination Portal</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bar"></div>
+</div>
+
+<!-- PORTAL PAGE -->
+<div id="portal-page">
+  <div class="navbar">
+    <div class="nav-cell active" onclick="setActive(this)"><span class="nav-icon">⌂</span> Home</div>
+    <div class="nav-cell" onclick="setActive(this)">
+      <span class="nav-icon">▤</span> Admission <span class="nav-arrow">▶</span>
+      <div class="dropdown">
+        <div class="dd-item" onclick="openModal('Admission','New admission forms and status are available here during the admission window.')">New Admission</div>
+        <div class="dd-item" onclick="openModal('Admission','Check your admission status and verify uploaded documents.')">Admission Status</div>
+        <div class="dd-item" onclick="openModal('Admission','Upload required admission documents here.')">Documents Upload</div>
+      </div>
+    </div>
+    <div class="nav-cell" onclick="setActive(this)">
+      <span class="nav-icon">📄</span> Student Work <span class="nav-arrow">▶</span>
+      <div class="dropdown">
+        <div class="dd-item" onclick="openModal('Student Work','View and submit your assignments here.')">Assignments</div>
+        <div class="dd-item" onclick="openModal('Student Work','Project submissions and group evaluations.')">Projects</div>
+        <div class="dd-item" onclick="openModal('Student Work','Internal and external result details.')">Results</div>
+      </div>
+    </div>
+    <div class="nav-cell" onclick="openModal('Mentor Details','Your assigned mentor details will appear here once updated by the department.')"><span class="nav-icon">👤</span> Mentor Details</div>
+    <div class="nav-cell" onclick="setActive(this)">
+      <span class="nav-icon">🔗</span> Important Links <span class="nav-arrow">▶</span>
+      <div class="dropdown">
+        <div class="dd-item" onclick="openModal('Important Links','University of Delhi portal: du.ac.in')">University Portal</div>
+        <div class="dd-item" onclick="openModal('Important Links','Hindu College Library — access catalog and e-resources.')">Library</div>
+        <div class="dd-item" onclick="openModal('Important Links','Official notice board for college announcements.')">Notice Board</div>
+      </div>
+    </div>
+    <div class="nav-cell" onclick="openModal('Feedback','Your feedback helps us improve. Please visit the college office to submit your feedback form.')"><span class="nav-icon">✉</span> Feedback</div>
+    <div class="nav-cell" onclick="openModal('Change Password','To reset your password, contact the college IT department or use the registered email OTP link.')"><span class="nav-icon">🔑</span> Change Password</div>
+    <div class="nav-logout" onclick="doLogout()">Logout</div>
+  </div>
+
+  <div class="page-wrap">
+    <div class="page-inner">
+      <div class="page-title">Student's Basic Details</div>
+      <div class="details-box">
+        <table class="det-table"><tbody>
+          <tr><td class="det-lbl">College</td><td class="det-col">:</td><td class="det-val">026-Hindu College</td></tr>
+          <tr><td class="det-lbl">College Rollno</td><td class="det-col">:</td><td class="det-val"><a class="link-blue" onclick="doCopy('24/449','College Rollno')">24/449</a><button class="copy-btn" onclick="doCopy('24/449','College Rollno')">Copy</button></td></tr>
+          <tr><td class="det-lbl">Exam Rollno.</td><td class="det-col">:</td><td class="det-val"><a class="link-blue" onclick="doCopy('24026510052','Exam Rollno')">24026510052</a><button class="copy-btn" onclick="doCopy('24026510052','Exam Rollno')">Copy</button></td></tr>
+          <tr><td class="det-lbl">Enrollment No.</td><td class="det-col">:</td><td class="det-val">&nbsp;</td></tr>
+          <tr><td class="det-lbl">Name</td><td class="det-col">:</td><td class="det-val" style="font-weight:bold;">SHIVAM CHHAPARWAL</td></tr>
+          <tr><td class="det-lbl">Father's Name</td><td class="det-col">:</td><td class="det-val">&nbsp;</td></tr>
+          <tr><td class="det-lbl">Course</td><td class="det-col">:</td><td class="det-val">22510-(NEP) B.A.(HONS.) ECONOMICS</td></tr>
+          <tr><td class="det-lbl">Part</td><td class="det-col">:</td><td class="det-val">II</td></tr>
+          <tr><td class="det-lbl">Semester</td><td class="det-col">:</td><td class="det-val">IV</td></tr>
+          <tr><td class="det-lbl">Category</td><td class="det-col">:</td><td class="det-val">SC</td></tr>
+          <tr><td class="det-lbl">Date of Birth</td><td class="det-col">:</td><td class="det-val">16 Dec 2007</td></tr>
+          <tr><td class="det-lbl">Date of Admission</td><td class="det-col">:</td><td class="det-val">&nbsp;</td></tr>
+          <tr><td class="det-lbl">Mobile No.</td><td class="det-col">:</td><td class="det-val">8619214235<button class="copy-btn" onclick="doCopy('8619214235','Mobile No')">Copy</button></td></tr>
+          <tr><td class="det-lbl">Email Id</td><td class="det-col">:</td><td class="det-val">shivamsuper23@gmail.com<button class="copy-btn" onclick="doCopy('shivamsuper23@gmail.com','Email')">Copy</button></td></tr>
+          <tr><td class="det-lbl">Local Address</td><td class="det-col">:</td><td class="det-val">&nbsp;</td></tr>
+          <tr><td class="det-lbl">College/Alternate Email Id</td><td class="det-col">:</td><td class="det-val">&nbsp;</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bar"></div>
+  <div class="side-btn" onclick="openModal('Help','Tips:\n• Click blue Roll Numbers to copy.\n• Hover any row to highlight.\n• Use Copy buttons for quick access.')">✦</div>
+</div>
+
+<div id="toast"></div>
+<div class="success-flash" id="successFlash"></div>
+
+<div class="modal-bg" id="modalBg" onclick="bgClose(event)">
+  <div class="modal-box">
+    <h2 id="mTitle"></h2>
+    <p id="mBody"></p>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+  // Credentials stored as character-code arrays — not plain text
+  // Name:  SHIVAM CHHAPARWAL
+  // DOB:   16 DEC 2007
+  // Roll:  24/449
+  const _n = [83,72,73,86,65,77,32,67,72,72,65,80,65,82,87,65,76];
+  const _d = [49,54,32,68,69,67,32,50,48,48,55];
+  const _r = [50,52,47,52,52,57];
+  const decode = arr => arr.map(c => String.fromCharCode(c)).join('');
+
+  let attempts = 0;
+  const MAX = 5;
+
+  function verifyLogin() {
+    const n = document.getElementById('inp-name').value.trim().toUpperCase();
+    const d = document.getElementById('inp-dob').value.trim().toUpperCase();
+    const r = document.getElementById('inp-roll').value.trim().toUpperCase();
+
+    const nOk = n === decode(_n);
+    const dOk = d === decode(_d);
+    const rOk = r === decode(_r);
+
+    setFieldState('inp-name', nOk);
+    setFieldState('inp-dob',  dOk);
+    setFieldState('inp-roll', rOk);
+
+    if (nOk && dOk && rOk) {
+      const fl = document.getElementById('successFlash');
+      fl.classList.add('show');
+      setTimeout(() => {
+        fl.classList.remove('show');
+        document.getElementById('login-page').style.display  = 'none';
+        document.getElementById('portal-page').style.display = 'block';
+        window.scrollTo(0, 0);
+      }, 450);
+    } else {
+      attempts++;
+      const card = document.querySelector('.login-card');
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+      document.getElementById('errorMsg').classList.add('show');
+
+      const left = MAX - attempts;
+      const attEl = document.getElementById('attemptsLeft');
+      if (attempts >= 2) {
+        attEl.textContent = left > 0 ? `⚠️ ${left} attempt${left !== 1 ? 's' : ''} remaining.` : '🔒 Too many incorrect attempts. Please refresh the page.';
+        attEl.classList.add('show');
+      }
+      if (attempts >= MAX) {
+        ['inp-name','inp-dob','inp-roll'].forEach(id => document.getElementById(id).disabled = true);
+        const btn = document.getElementById('loginBtn');
+        btn.disabled = true; btn.style.opacity = '0.5';
+      }
+    }
+  }
+
+  function setFieldState(id, ok) {
+    const el = document.getElementById(id);
+    el.classList.remove('ok','error');
+    el.classList.add(ok ? 'ok' : 'error');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.getElementById('login-page').style.display !== 'none' && !document.getElementById('loginBtn').disabled)
+      verifyLogin();
+    if (e.key === 'Escape') closeModal();
+  });
+
+  function doLogout() {
+    if (!confirm('Are you sure you want to log out?')) return;
+    document.getElementById('portal-page').style.display = 'none';
+    document.getElementById('login-page').style.display  = 'block';
+    ['inp-name','inp-dob','inp-roll'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = ''; el.disabled = false; el.classList.remove('ok','error');
+    });
+    document.getElementById('errorMsg').classList.remove('show');
+    document.getElementById('attemptsLeft').classList.remove('show');
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = false; btn.style.opacity = '1';
+    attempts = 0;
+    window.scrollTo(0, 0);
+  }
+
+  function setActive(el) {
+    document.querySelectorAll('.nav-cell').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function doCopy(text, label) {
+    navigator.clipboard.writeText(text).catch(() => {});
+    showToast('✓ ' + label + ' copied!');
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  function openModal(title, body) {
+    document.getElementById('mTitle').textContent = title;
+    document.getElementById('mBody').textContent  = body;
+    document.getElementById('modalBg').classList.add('open');
+  }
+  function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+  function bgClose(e)   { if (e.target === document.getElementById('modalBg')) closeModal(); }
+</script>
+</body>
+</html>
